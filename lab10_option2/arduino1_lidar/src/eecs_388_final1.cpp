@@ -80,7 +80,6 @@ while( 1 )
             distance_data = 'U'; //U for urgent
         }
         ser_write(distance_data);
-        ser_printf("Distance to object: %d", dist);
         }
         
     }
