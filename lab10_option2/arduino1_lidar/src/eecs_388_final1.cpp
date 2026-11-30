@@ -81,12 +81,12 @@ while( 1 )
         } else {
             distance_data = 'U'; //U for urgent
         }
-
-        if (!has_sent_distance_data || distance_data != last_distance_data){
-            ser_write(distance_data);
-            last_distance_data = distance_data;
-            has_sent_distance_data = true;
-        }
+        ser_write(distance_data);
+        // if (!has_sent_distance_data || distance_data != last_distance_data){
+        //     ser_write(distance_data);
+        //     last_distance_data = distance_data;
+        //     has_sent_distance_data = true;
+        // }
         }
         
     }
