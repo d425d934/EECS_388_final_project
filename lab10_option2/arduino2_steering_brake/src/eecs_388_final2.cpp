@@ -22,10 +22,11 @@
  *******************************************************************************/
 static void auto_brake();
 static void steering(int pos);
-static void parking();
+static bool parking();
 
-//keep track of state (park or drive)
+//keep track of state (park or drive on present and past)
 bool park_mode = false;
+bool last_mode = HIGH;
 
 /******************************************************************************
  *   Function: auto_brake() - Auto Brake
@@ -93,10 +94,13 @@ static void steering(int pos)
 
 
 //Parking function
-static void parking() {
-  if (digitalRead(GPIO_9) == HIGH){
-    park_mode = !(park_mode);
+static bool parking() {
+  if (digitalRead(GPIO_9) == LOW && last_mode != LOW){
+    park_mode = !park_mode;
+    last_mode = digitalRead(GPIO_9);
+    return true;
   }
+  return false;
 }
 /******************************************************************************
  *   Function: setup() - Initializes the Arduino System
@@ -120,8 +124,8 @@ gpio_mode(GPIO_11, GPIO_OUTPUT); //BLUE
 //Setup GPIO_6 for PWM output
 gpio_mode(GPIO_6, GPIO_OUTPUT);
 
-//Setup GPIO_4 for Parking input
-gpio_mode(GPIO_9, GPIO_INPUT);
+//Setup GPIO_9 for Parking input
+gpio_mode(GPIO_9, INPUT_PULLUP);
 
 ser_printf("System Initialized");
 }
@@ -167,6 +171,7 @@ if (park_mode == false){
   gpio_write(GPIO_11, OFF);
   gpio_write(GPIO_12, ON);
   parking();
+  
 }
 
 }
