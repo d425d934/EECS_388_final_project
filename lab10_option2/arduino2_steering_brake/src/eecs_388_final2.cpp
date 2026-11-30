@@ -17,12 +17,15 @@
 #define SERVO_PERIOD    (20000)   /* 20000 us (20ms) */
 #define MIN_ANGLE       (0)       /* degrees */
 #define MAX_ANGLE       (180)     /* degrees */
-
 /******************************************************************************
  *   Local function prototypes
  *******************************************************************************/
 static void auto_brake();
 static void steering(int pos);
+static void parking();
+
+//keep track of state (park or drive)
+bool park_mode = false;
 
 /******************************************************************************
  *   Function: auto_brake() - Auto Brake
@@ -87,6 +90,14 @@ static void steering(int pos)
     
 }
 
+
+
+//Parking function
+static void parking() {
+  if (digitalRead(GPIO_9) == HIGH){
+    park_mode = !(park_mode);
+  }
+}
 /******************************************************************************
  *   Function: setup() - Initializes the Arduino System
  *      Pre condition: 
@@ -109,6 +120,9 @@ gpio_mode(GPIO_11, GPIO_OUTPUT); //BLUE
 //Setup GPIO_6 for PWM output
 gpio_mode(GPIO_6, GPIO_OUTPUT);
 
+//Setup GPIO_4 for Parking input
+gpio_mode(GPIO_9, GPIO_INPUT);
+
 ser_printf("System Initialized");
 }
 
@@ -129,10 +143,12 @@ int angle;
 
 // Task-1&2:
 // Receive data from arudino1 for the distance and setup the LEDs
+
 //  Task-4:
-for (int i = 0; i < 11; i++)
+if (park_mode == false){
+  for (int i = 0; i < 11; i++)
   {
-    auto_brake();
+    
   // Here, we set the angle to 180 if the prediction from the DNN is a positive angle
   // and 0 if the prediction is a negative angle.
   // This is so that it is easier to see the movement of the servo.
@@ -140,9 +156,17 @@ for (int i = 0; i < 11; i++)
   // If the servo function is written correctly, it should still work,
   // only the movements of the servo will be more subtle
   for (int j = 0; j < 50; j++){
-    
+    parking();
+    auto_brake();
     angle = angle_values[i];
     steering(angle);
   }
 }
+} else {
+  gpio_write(GPIO_13, OFF);
+  gpio_write(GPIO_11, OFF);
+  gpio_write(GPIO_12, ON);
+  parking();
+}
+
 }
