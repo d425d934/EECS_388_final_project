@@ -33,6 +33,8 @@ return;
 void loop() 
 {
 uint16_t dist;              /* LIDAR distance data is 16 bits. */
+static char last_distance_data;
+static bool has_sent_distance_data = false;
 
 while( 1 )
     { 
@@ -69,7 +71,7 @@ while( 1 )
         uint8_t chksum = ser_read();
 
         dist = dist_L | (dist_H << 8);
-        
+
         if (dist > 200){
             distance_data = 'G';
         } else if (dist > 100){
@@ -79,7 +81,12 @@ while( 1 )
         } else {
             distance_data = 'U'; //U for urgent
         }
-        ser_write(distance_data);
+
+        if (!has_sent_distance_data || distance_data != last_distance_data){
+            ser_write(distance_data);
+            last_distance_data = distance_data;
+            has_sent_distance_data = true;
+        }
         }
         
     }
