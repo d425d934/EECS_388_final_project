@@ -59,6 +59,7 @@ if (distance_data == 'G'){
     delay_ms(50);
     gpio_write(GPIO_13, OFF);
     delay_ms(50);
+    distance_data = ser_read();
   }
 }
 }
@@ -128,10 +129,9 @@ int angle;
 
 // Task-1&2:
 // Receive data from arudino1 for the distance and setup the LEDs
-auto_brake();
 
 //  Task-4:
-for (int i = 0; i < 10; i++)
+for (int i = 0; i < 11; i++)
   {
   // Here, we set the angle to 180 if the prediction from the DNN is a positive angle
   // and 0 if the prediction is a negative angle.
@@ -144,8 +144,6 @@ for (int i = 0; i < 10; i++)
     angle = angle_values[i];
     steering(angle);
   }
-           
-  // Uncomment the line below to see the actual angles on the servo.
-  // Remember to comment out the if-else statement above!
   }
+  auto_brake();
 }

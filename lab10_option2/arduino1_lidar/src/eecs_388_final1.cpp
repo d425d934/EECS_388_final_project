@@ -34,9 +34,6 @@ void loop()
 {
 uint16_t dist;              /* LIDAR distance data is 16 bits. */
 
-ser_printline("Setup completed.");
-ser_write( '\n' );
-
 while( 1 )
     { 
     /* 
