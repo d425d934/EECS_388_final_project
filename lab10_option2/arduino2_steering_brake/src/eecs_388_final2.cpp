@@ -129,7 +129,6 @@ int angle;
 
 // Task-1&2:
 // Receive data from arudino1 for the distance and setup the LEDs
-auto_brake();
 //  Task-4:
 for (int i = 0; i < 11; i++)
   {
