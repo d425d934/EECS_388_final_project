@@ -22,7 +22,7 @@
  *******************************************************************************/
 static void auto_brake();
 static void steering(int pos);
-static bool parking();
+static void parking();
 
 //keep track of state (park or drive on present and past)
 bool park_mode = false;
@@ -94,13 +94,12 @@ static void steering(int pos)
 
 
 //Parking function
-static bool parking() {
+static void parking() {
   if (digitalRead(GPIO_9) == LOW && last_mode != LOW){
     park_mode = !park_mode;
-    last_mode = digitalRead(GPIO_9);
-    return true;
+    
   }
-  return false;
+  last_mode = digitalRead(GPIO_9);
 }
 /******************************************************************************
  *   Function: setup() - Initializes the Arduino System
@@ -152,7 +151,7 @@ int angle;
 if (park_mode == false){
   for (int i = 0; i < 11; i++)
   {
-    
+    if (park_mode) break;
   // Here, we set the angle to 180 if the prediction from the DNN is a positive angle
   // and 0 if the prediction is a negative angle.
   // This is so that it is easier to see the movement of the servo.
@@ -161,6 +160,7 @@ if (park_mode == false){
   // only the movements of the servo will be more subtle
   for (int j = 0; j < 50; j++){
     parking();
+    if (park_mode) break;
     auto_brake();
     angle = angle_values[i];
     steering(angle);
@@ -171,7 +171,6 @@ if (park_mode == false){
   gpio_write(GPIO_11, OFF);
   gpio_write(GPIO_12, ON);
   parking();
-  
 }
 
 }
