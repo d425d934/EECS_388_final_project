@@ -64,6 +64,8 @@ if (distance_data == 'G'){
     gpio_write(GPIO_13, OFF);
     delay_ms(50);
     distance_data = ser_read();
+    parking();
+    if (park_mode) break;
   }
 }
 }
